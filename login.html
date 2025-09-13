@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Faculty Login</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+        // Check if user is already logged in
+        window.onload = function() {
+            const currentUser = localStorage.getItem("currentUser");
+            if (currentUser) {
+                // User is already logged in, redirect to home page
+                window.location.href = "home.html";
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="form-container">
+        <h2>Faculty Login</h2>
+        <form id="loginForm">
+            <input type="text" id="facultyId" placeholder="Faculty ID" required />
+            <input type="password" id="password" placeholder="Password" required />
+            <button type="submit">Login</button>
+            <p>New user? <a href="register.html">Register here</a></p>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const facultyId = document.getElementById("facultyId").value;
+            const password = document.getElementById("password").value;
+
+            const users = JSON.parse(localStorage.getItem("users") || "[]");
+            const user = users.find(user => user.facultyId === facultyId && user.password === password);
+
+            // Create message element if it doesn't exist
+            let messageDiv = document.getElementById('message-box');
+            if (!messageDiv) {
+                messageDiv = document.createElement('div');
+                messageDiv.id = 'message-box';
+                messageDiv.style.position = 'fixed';
+                messageDiv.style.top = '10px';
+                messageDiv.style.left = '50%';
+                messageDiv.style.transform = 'translateX(-50%)';
+                messageDiv.style.backgroundColor = '#f44336';
+                messageDiv.style.color = 'white';
+                messageDiv.style.padding = '15px';
+                messageDiv.style.borderRadius = '5px';
+                messageDiv.style.zIndex = '1000';
+                messageDiv.style.display = 'none';
+                document.body.appendChild(messageDiv);
+            }
+            
+            function showMessage(msg) {
+                messageDiv.textContent = msg;
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+            
+            if (user) {
+                localStorage.setItem("currentUser", JSON.stringify(user));
+                window.location.href = "home.html";
+            } else {
+                showMessage("Invalid ID or password.");
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dharithri Block - Floor Layout</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="hero-section">
+        <img src="headerimg.png" alt="Header Image">
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-left">
+                <a href="home.html" class="nav-logo">🏠 Home</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-info" id="userInfo" onclick="goToProfile()" style="cursor: pointer;"></div>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero-content">
+        <h1>Dharithri Block</h1>
+        <p>Select a floor to view and manage room availability</p>
+    </div>
+
+    <div class="container">
+        <h1>Dharithri Block - Floor Selection</h1>
+        <div class="floor-buttons">
+            <button onclick="showFloor(0)">0th Floor</button>
+            <button onclick="showFloor(1)">1st Floor</button>
+            <button onclick="showFloor(2)">2nd Floor</button>
+            <button onclick="showFloor(3)">3rd Floor</button>
+            <button onclick="showFloor(4)">4th Floor</button>
+        </div>
+
+        <div id="floor-layout" class="room-layout">
+            <!-- Room buttons will be dynamically added here -->
+        </div>
+    </div>
+
+    <script>
+        const user = localStorage.getItem("currentUser");
+        if (!user) {
+            window.location.href = "login.html";
+        } else {
+            // Check if blockStatus exists in localStorage
+            if (!localStorage.getItem("blockStatus")) {
+                // Initialize blockStatus if it doesn't exist
+                const blockStatus = {
+                    main: {},
+                    dharithri: {}
+                };
+                localStorage.setItem("blockStatus", JSON.stringify(blockStatus));
+            }
+        }
+
+        const floorRooms = {
+            0: [{
+                id: "DB01",
+                name: "PHYSICS LAB"
+            }, {
+                id: "DB02",
+                name: "ENGINEERING WORKSHOP"
+            }, {
+                id: "DB04",
+                name: "CHEMISTRY LAB"
+            }, {
+                id: "DA02",
+                name: "PHYSICS LAB"
+            }, {
+                id: "DA03",
+                name: "ENGINEERING DRAWING HALL 1"
+            }],
+            1: [{
+                id: "DA11",
+                name: "LECTURE HALL"
+            }, {
+                id: "DA14",
+                name: "LECTURE HALL"
+            }, {
+                id: "DA15",
+                name: "LECTURE HALL"
+            }, {
+                id: "DB11",
+                name: "LECTURE HALL"
+            }, {
+                id: "DB12",
+                name: "LECTURE HALL"
+            }, {
+                id: "DB13",
+                name: "LECTURE HALL"
+            }, {
+                id: "DB14",
+                name: "LECTURE HALL"
+            }],
+            2: [{
+                id: "DA21",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA24",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA25",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA27",
+                name: "CV RAMAN HALL"
+            }, {
+                id: "DB21",
+                name: "COMPUTER LAB 1"
+            }, {
+                id: "DB22",
+                name: "COMPUTER LAB 2"
+            }, {
+                id: "DB23",
+                name: "ELECTRONICS LAB"
+            }, {
+                id: "DB24",
+                name: "RESEARCH LAB"
+            }],
+            3: [{
+                id: "DA35",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA36",
+                name: "FACULTY ROOM"
+            }, {
+                id: "H22",
+                name: "SERGEY BRIN LAB"
+            }, {
+                id: "DB37",
+                name: "BILL GATES LAB"
+            }, {
+                id: "DB31",
+                name: "ENGLISH COMMUNICATION SKILL LAB"
+            }, {
+                id: "DB32",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB33",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB35",
+                name: "FACULTY ROOM"
+            }],
+            4: [{
+                id: "DA41",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA42",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA44",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA45",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DA47",
+                name: "CMs SKILL CENTER OF EXCELLENCE"
+            }, {
+                id: "DB41",
+                name: "STEVE JOBS LAB"
+            }, {
+                id: "DB42",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB43",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB44",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB45",
+                name: "FACULTY ROOM"
+            }, {
+                id: "DB49",
+                name: "BRENDAN EICH LAB"
+            }]
+        };
+
+        // Get blockStatus from localStorage to track occupancy by block
+        const blockStatus = JSON.parse(localStorage.getItem("blockStatus") || "{\"main\": {}, \"dharithri\": {}}");
+
+        function showFloor(floor) {
+            const layout = document.getElementById("floor-layout");
+            layout.innerHTML = "";
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+
+            if (floorRooms[floor]) {
+                floorRooms[floor].forEach(room => {
+                    const btn = document.createElement("button");
+                    btn.className = "room-button";
+
+                    // Check if room is occupied
+                    const roomInfo = blockStatus.dharithri[room.id];
+                    const occupiedByMe = roomInfo && roomInfo.facultyId === currentUser.facultyId;
+                    const occupiedByOther = roomInfo && roomInfo.facultyId !== currentUser.facultyId;
+
+                    if (occupiedByMe) {
+                        btn.classList.add("occupied");
+                        btn.style.backgroundColor = "red";
+                        btn.textContent = `${room.id} - ${room.name} (Occupied) - ${roomInfo.name}`;
+                    } else if (occupiedByOther) {
+                        btn.classList.add("occupied");
+                        btn.style.backgroundColor = "red";
+                        btn.textContent = `${room.id} - ${room.name} (Occupied)`;
+                    } else {
+                        btn.style.backgroundColor = "green";
+                        btn.textContent = `${room.id} - ${room.name}`;
+                    }
+
+                    btn.onclick = () => toggleRoom(btn, room);
+                    layout.appendChild(btn);
+                });
+            }
+        }
+
+        function toggleRoom(button, room) {
+            const isOccupied = button.classList.contains("occupied");
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+
+            // Check if user already has a room in any block
+            function getOccupiedRoomByCurrentUser() {
+                // Check Main Block
+                for (let roomId in blockStatus.main) {
+                    if (blockStatus.main[roomId].facultyId === currentUser.facultyId) {
+                        return {
+                            block: "main",
+                            room: roomId
+                        };
+                    }
+                }
+
+                // Check Dharithri Block
+                for (let roomId in blockStatus.dharithri) {
+                    if (blockStatus.dharithri[roomId].facultyId === currentUser.facultyId) {
+                        return {
+                            block: "dharithri",
+                            room: roomId
+                        };
+                    }
+                }
+                return null;
+            }
+
+            // Create message element if it doesn't exist
+            let messageDiv = document.getElementById('message-box');
+            if (!messageDiv) {
+                messageDiv = document.createElement('div');
+                messageDiv.id = 'message-box';
+                messageDiv.style.position = 'fixed';
+                messageDiv.style.top = '10px';
+                messageDiv.style.left = '50%';
+                messageDiv.style.transform = 'translateX(-50%)';
+                messageDiv.style.backgroundColor = '#f44336';
+                messageDiv.style.color = 'white';
+                messageDiv.style.padding = '15px';
+                messageDiv.style.borderRadius = '5px';
+                messageDiv.style.zIndex = '1000';
+                messageDiv.style.display = 'none';
+                document.body.appendChild(messageDiv);
+            }
+
+            function showMessage(msg) {
+                messageDiv.textContent = msg;
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                }, 3000);
+            }
+
+            // Check if the room is occupied by someone else
+            const roomInfo = blockStatus.dharithri[room.id];
+            const occupiedByMe = roomInfo && roomInfo.facultyId === currentUser.facultyId;
+            const occupiedByOther = roomInfo && roomInfo.facultyId !== currentUser.facultyId;
+
+            if (isOccupied) {
+                // Only allow vacating if the current user is the one who occupied it
+                if (occupiedByMe) {
+                    button.classList.remove("occupied");
+                    button.style.backgroundColor = "green";
+                    button.textContent = `${room.id} - ${room.name}`;
+                    delete blockStatus.dharithri[room.id];
+                } else if (occupiedByOther) {
+                    showMessage("You can only vacate rooms that you have occupied.");
+                    return;
+                }
+            } else {
+                // Check if user already has a room in any block
+                const occupiedRoom = getOccupiedRoomByCurrentUser();
+                if (occupiedRoom) {
+                    showMessage(`You already occupied ${occupiedRoom.room} in ${occupiedRoom.block === 'main' ? 'Main' : 'Dharithri'} Block. Please vacate it first.`);
+                    return;
+                }
+
+                // Book the room
+                button.classList.add("occupied");
+                button.style.backgroundColor = "red";
+                button.textContent = `${room.id} - ${room.name} (Occupied)`;
+                blockStatus.dharithri[room.id] = {
+                    facultyId: currentUser.facultyId,
+                    name: currentUser.name
+                };
+            }
+
+            // Save updated blockStatus to localStorage
+            localStorage.setItem("blockStatus", JSON.stringify(blockStatus));
+        }
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+
+        function goToProfile() {
+            window.location.href = "profile.html";
+        }
+
+        // Load 0th floor by default
+        window.onload = function() {
+            showFloor(0);
+
+            // Display faculty name in navigation
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+            if (currentUser.name) {
+                const userInfo = document.getElementById("userInfo");
+                const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+
+                if (profileData.profilePic) {
+                    // Display profile picture
+                    userInfo.innerHTML = `<img src="${profileData.profilePic}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; margin-right: 8px;"> ${currentUser.name}`;
+                } else {
+                    // Display default icon
+                    userInfo.textContent = `👤 ${currentUser.name}`;
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>

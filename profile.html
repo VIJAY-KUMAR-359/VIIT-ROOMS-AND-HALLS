@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Faculty Profile</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="hero-section">
+        <img src="headerimg.png" alt="Header Image">
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-left">
+                <a href="home.html" class="nav-logo">🏠 Home</a>
+            </div>
+            <div class="nav-right">
+                <button onclick="logout()">Logout</button>
+                <div class="user-info" id="userInfo" onclick="goToProfile()" style="cursor: pointer;"></div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero-content">
+        <h1>Faculty Profile</h1>
+        <p>View and edit your profile information</p>
+    </div>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-pic-section">
+                <img id="profilePic" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iMTIwIiByeD0iNjAiIGZpbGw9IiNFNUU3RUIiLz4KPHN2ZyB4PSIzMCIgeT0iMjAiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjOUNDM0YzIj4KPHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MyLjY3IDAgNC44NCAxLjM1IDYuMjEgMy40M0wxMiAxNGwtNi4yMS04LjU3QzcuMTYgMy4zNSA5LjMzIDIgMTIgMnpNMTIgMjBjLTQuNDEgMC04LTEuNzktOC00djEuNWw2LjIxIDguNTdMMTggMTcuNVYxNmMwIDIuMjEtMy41OSA0LTggNHoiLz4KPC9zdmc+Cjwvc3ZnPgo="
+                    alt="Default Profile Picture" class="profile-pic">
+                <div class="profile-pic-actions">
+                    <input type="file" id="profilePicInput" accept="image/*" style="display: none;">
+                    <button onclick="document.getElementById('profilePicInput').click()" class="edit-btn" id="changePhotoBtn" style="display: none;">📷 Change Photo</button>
+                </div>
+            </div>
+
+            <!-- Edit Mode Toggle -->
+            <div class="edit-mode-toggle">
+                <button onclick="toggleEditMode()" id="editModeBtn" class="edit-mode-btn">✏️ Enable Edit Mode</button>
+            </div>
+        </div>
+
+        <div class="profile-info">
+            <div class="info-section">
+                <h3>Personal Information</h3>
+                <div class="info-row">
+                    <label>Faculty ID:</label>
+                    <span id="facultyIdDisplay"></span>
+                </div>
+                <div class="info-row">
+                    <label>Name:</label>
+                    <input type="text" id="nameInput" class="info-input" placeholder="Enter your name" disabled>
+                </div>
+                <div class="info-row">
+                    <label>Email:</label>
+                    <input type="email" id="emailInput" class="info-input" placeholder="Enter your email" disabled>
+                </div>
+                <div class="info-row">
+                    <label>Phone:</label>
+                    <input type="tel" id="phoneInput" class="info-input" placeholder="Enter your phone number" disabled>
+                </div>
+                <div class="info-row">
+                    <label>Department:</label>
+                    <input type="text" id="departmentInput" class="info-input" placeholder="Enter your department" disabled>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>About Me</h3>
+                <div class="description-section">
+                    <textarea id="descriptionInput" class="description-input" placeholder="Tell us about yourself, your research interests, or any other information you'd like to share..." disabled></textarea>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Account Information</h3>
+                <div class="info-row">
+                    <label>Username:</label>
+                    <span id="usernameDisplay"></span>
+                </div>
+                <div class="info-row">
+                    <label>Password:</label>
+                    <input type="password" id="passwordInput" class="info-input" placeholder="Enter new password" disabled>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button onclick="saveProfile()" class="save-btn" style="display: none;">💾 Save Changes</button>
+                <button onclick="resetProfile()" class="reset-btn" style="display: none;">🔄 Reset to Original</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let originalUserData = {};
+        let currentUser = {};
+
+        window.onload = function() {
+            loadUserProfile();
+            displayUserInfo();
+        };
+
+        function loadUserProfile() {
+            // Get current user data
+            currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+
+            // Get profile data (including profile picture and description)
+            const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+
+            // Merge user data with profile data
+            const userProfile = {...currentUser,
+                ...profileData
+            };
+
+            // Store original data for reset functionality
+            originalUserData = JSON.parse(JSON.stringify(userProfile));
+
+            // Display profile picture if exists
+            if (userProfile.profilePic) {
+                document.getElementById('profilePic').src = userProfile.profilePic;
+            }
+
+            // Fill form fields
+            document.getElementById('facultyIdDisplay').textContent = userProfile.facultyId || 'Not set';
+            document.getElementById('nameInput').value = userProfile.name || '';
+            document.getElementById('emailInput').value = userProfile.email || '';
+            document.getElementById('phoneInput').value = userProfile.phone || '';
+            document.getElementById('departmentInput').value = userProfile.department || '';
+            document.getElementById('descriptionInput').value = userProfile.description || '';
+            document.getElementById('usernameDisplay').textContent = userProfile.username || 'Not set';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function displayUserInfo() {
+            if (currentUser.name) {
+                const userInfo = document.getElementById("userInfo");
+                const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+
+                if (profileData.profilePic) {
+                    // Display profile picture
+                    userInfo.innerHTML = `<img src="${profileData.profilePic}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; margin-right: 8px;"> ${currentUser.name}`;
+                } else {
+                    // Display default icon
+                    userInfo.textContent = `👤 ${currentUser.name}`;
+                }
+            }
+        }
+
+        function toggleEditMode() {
+            const editModeBtn = document.getElementById('editModeBtn');
+            const saveBtn = document.querySelector('.save-btn');
+            const resetBtn = document.querySelector('.reset-btn');
+            const inputs = document.querySelectorAll('.info-input, .description-input');
+            const changePhotoBtn = document.getElementById('changePhotoBtn');
+
+            if (editModeBtn.textContent.includes('Enable')) {
+                // Enable edit mode
+                editModeBtn.textContent = '✏️ Disable Edit Mode';
+                editModeBtn.style.backgroundColor = '#dc3545';
+                saveBtn.style.display = 'inline-block';
+                resetBtn.style.display = 'inline-block';
+                changePhotoBtn.style.display = 'inline-block';
+
+                inputs.forEach(input => {
+                    input.disabled = false;
+                    input.style.backgroundColor = '#ffffff';
+                });
+            } else {
+                // Disable edit mode
+                editModeBtn.textContent = '✏️ Enable Edit Mode';
+                editModeBtn.style.backgroundColor = '#10b981';
+                saveBtn.style.display = 'none';
+                resetBtn.style.display = 'none';
+                changePhotoBtn.style.display = 'none';
+
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    input.style.backgroundColor = '#f9fafb';
+                });
+            }
+        }
+
+        function editField(fieldId) {
+            const field = document.getElementById(fieldId);
+            field.focus();
+            field.style.borderColor = '#007bff';
+        }
+
+
+
+        // Handle profile picture upload
+        document.getElementById('profilePicInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const profilePic = e.target.result;
+                    document.getElementById('profilePic').src = profilePic;
+
+                    // Save to profile data
+                    const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+                    profileData.profilePic = profilePic;
+                    localStorage.setItem("profileData", JSON.stringify(profileData));
+
+                    // Update navigation bar display
+                    displayUserInfo();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function saveProfile() {
+            // Collect all form data
+            const updatedProfile = {
+                name: document.getElementById('nameInput').value,
+                email: document.getElementById('emailInput').value,
+                phone: document.getElementById('phoneInput').value,
+                department: document.getElementById('departmentInput').value,
+                description: document.getElementById('descriptionInput').value
+            };
+
+            // Validate required fields
+            if (!updatedProfile.name || !updatedProfile.email) {
+                alert('Name and Email are required fields!');
+                return;
+            }
+
+            // Check if password was changed
+            const newPassword = document.getElementById('passwordInput').value;
+            if (newPassword && newPassword.trim() !== '') {
+                // Update login credentials
+                const users = JSON.parse(localStorage.getItem("users") || "[]");
+                const userIndex = users.findIndex(user => user.facultyId === currentUser.facultyId);
+
+                if (userIndex !== -1) {
+                    users[userIndex].password = newPassword;
+                    localStorage.setItem("users", JSON.stringify(users));
+                    alert('Password updated successfully! You can now login with your new password.');
+                }
+
+                // Clear password field
+                document.getElementById('passwordInput').value = '';
+            }
+
+            // Update current user data
+            currentUser = {...currentUser,
+                ...updatedProfile
+            };
+            localStorage.setItem("currentUser", JSON.stringify(currentUser));
+
+            // Update profile data
+            const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+            const updatedProfileData = {...profileData,
+                ...updatedProfile
+            };
+
+            // Keep profile picture if exists
+            if (profileData.profilePic) {
+                updatedProfileData.profilePic = profileData.profilePic;
+            }
+
+            localStorage.setItem("profileData", JSON.stringify(updatedProfileData));
+
+            // Update navigation display
+            displayUserInfo();
+
+            // Update original data
+            originalUserData = JSON.parse(JSON.stringify({...currentUser,
+                ...updatedProfileData
+            }));
+
+            alert('Profile updated successfully!');
+        }
+
+        function resetProfile() {
+            if (confirm('Are you sure you want to reset all changes? This cannot be undone.')) {
+                loadUserProfile();
+                alert('Profile reset to original values.');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+
+        function goToProfile() {
+            window.location.href = "profile.html";
+        }
+    </script>
+</body>
+
+</html>

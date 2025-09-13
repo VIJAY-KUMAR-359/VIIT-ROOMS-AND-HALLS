@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Availability | Home</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+        // Redirect to landing page which will handle the flow
+        window.onload = function() {
+            window.location.href = "landing.html";
+        };
+    </script>
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-left">
+                <a href="index.html" class="nav-logo">🏠 Home</a>
+            </div>
+            <div class="nav-right">
+                <button onclick="logout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Welcome to Room Availability Portal</h1>
+        <p>Select the block to proceed:</p>
+        <div class="block-buttons">
+            <button onclick="location.href='floor.html?block=main'">MAIN BLOCK</button>
+            <button onclick="location.href='dharithri.html'">DHARITHRI BLOCK</button>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+
+</html>

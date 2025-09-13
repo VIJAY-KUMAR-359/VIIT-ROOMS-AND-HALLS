@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Faculty Registration</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="form-container">
+        <h2>Faculty Registration</h2>
+        <form id="registerForm">
+            <input type="text" id="name" placeholder="Full Name" required />
+            <input type="text" id="facultyId" placeholder="Faculty ID" required />
+            <input type="password" id="password" placeholder="Password" required />
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+            <input type="text" id="branch" placeholder="Branch" required />
+            <button type="submit">Register</button>
+            <p>Already registered? <a href="login.html">Login here</a></p>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const name = document.getElementById("name").value;
+            const facultyId = document.getElementById("facultyId").value;
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const branch = document.getElementById("branch").value;
+
+            // Create message element if it doesn't exist
+            let messageDiv = document.getElementById('message-box');
+            if (!messageDiv) {
+                messageDiv = document.createElement('div');
+                messageDiv.id = 'message-box';
+                messageDiv.style.position = 'fixed';
+                messageDiv.style.top = '10px';
+                messageDiv.style.left = '50%';
+                messageDiv.style.transform = 'translateX(-50%)';
+                messageDiv.style.backgroundColor = '#f44336';
+                messageDiv.style.color = 'white';
+                messageDiv.style.padding = '15px';
+                messageDiv.style.borderRadius = '5px';
+                messageDiv.style.zIndex = '1000';
+                messageDiv.style.display = 'none';
+                document.body.appendChild(messageDiv);
+            }
+            
+            function showMessage(msg, isSuccess = false) {
+                messageDiv.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336';
+                messageDiv.textContent = msg;
+                messageDiv.style.display = 'block';
+                setTimeout(() => {
+                    messageDiv.style.display = 'none';
+                    if (isSuccess) {
+                        window.location.href = "login.html";
+                    }
+                }, 2000);
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage("Password and Confirm Password must match!");
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem("users") || "[]");
+            const existing = users.find(user => user.facultyId === facultyId);
+            if (existing) {
+                showMessage("Faculty ID already registered.");
+                return;
+            }
+
+            users.push({
+                name,
+                facultyId,
+                password,
+                branch
+            });
+            localStorage.setItem("users", JSON.stringify(users));
+            showMessage("Registration successful!", true);
+        });
+    </script>
+
+</body>
+
+</html>

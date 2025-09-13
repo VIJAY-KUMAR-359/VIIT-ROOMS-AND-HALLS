@@ -1,0 +1,340 @@
+<!-- Replace everything in floor.html with this full updated version -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Floor Layout - Main Block</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .floor-section {
+            margin-bottom: 20px;
+        }
+        
+        .room-button {
+            margin: 8px;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .vacant {
+            background-color: green;
+        }
+        
+        .occupied {
+            background-color: red;
+        }
+        
+        .navbar {
+            background-color: #1e293b;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            align-items: center;
+        }
+        
+        .navbar a,
+        .navbar button {
+            color: white;
+            text-decoration: none;
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .navbar .nav-logo {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero-section">
+        <img src="headerimg.png" alt="Header Image">
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-left">
+                <a href="home.html" class="nav-logo">🏠 Home</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-info" id="userInfo" onclick="goToProfile()" style="cursor: pointer;"></div>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero-content">
+        <h1>Main Block</h1>
+        <p>Select a floor to view and manage room availability</p>
+    </div>
+
+    <div class="container">
+        <h2>Select a Floor</h2>
+        <div id="floorList">
+            <button onclick="toggleFloor(0)">0th Floor</button>
+            <button onclick="toggleFloor(1)">1st Floor</button>
+            <button onclick="toggleFloor(2)">2nd Floor</button>
+            <button onclick="toggleFloor(3)">3rd Floor</button>
+            <button onclick="toggleFloor(4)">4th Floor</button>
+            <button onclick="toggleFloor(5)">5th Floor</button>
+        </div>
+        <div id="floor-0" class="floor-section" style="display:none;">
+            <h3>0th Floor Rooms</h3>
+            <div id="rooms-0"></div>
+        </div>
+        <!-- 1st Floor Rooms -->
+        <div id="floor-1" class="floor-section" style="display:none;">
+            <h3>1st Floor Rooms</h3>
+            <div id="rooms-1"></div>
+        </div>
+
+        <!-- 2nd Floor Rooms -->
+        <div id="floor-2" class="floor-section" style="display:none;">
+            <h3>2nd Floor Rooms</h3>
+            <div id="rooms-2"></div>
+        </div>
+
+        <!-- Placeholder divs -->
+        <div id="floor-3" class="floor-section" style="display:none;">
+            <h3>3rd Floor</h3>
+            <div id="rooms-3"></div>
+        </div>
+
+        <div id="floor-4" class="floor-section" style="display:none;">
+            <h3>4th Floor</h3>
+            <div id="rooms-4"></div>
+        </div>
+
+        <div id="floor-5" class="floor-section" style="display:none;">
+            <h3>5th Floor</h3>
+            <div id="rooms-5"></div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            toggleFloor(0);
+
+            // Display faculty name in navigation
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+            if (currentUser.name) {
+                const userInfo = document.getElementById("userInfo");
+                const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+
+                if (profileData.profilePic) {
+                    // Display profile picture
+                    userInfo.innerHTML = `<img src="${profileData.profilePic}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; margin-right: 8px;"> ${currentUser.name}`;
+                } else {
+                    // Display default icon
+                    userInfo.textContent = `👤 ${currentUser.name}`;
+                }
+            }
+        };
+
+        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+        if (!currentUser.facultyId) {
+            window.location.href = "login.html";
+        }
+
+        // Get room status with separate tracking for Main Block and Dharithri Block
+        let blockStatus;
+        if (!localStorage.getItem("blockStatus")) {
+            // Initialize blockStatus if it doesn't exist
+            blockStatus = {
+                main: {},
+                dharithri: {}
+            };
+            localStorage.setItem("blockStatus", JSON.stringify(blockStatus));
+        } else {
+            blockStatus = JSON.parse(localStorage.getItem("blockStatus"));
+        }
+
+        // For backward compatibility
+        const roomStatus = JSON.parse(localStorage.getItem("roomStatus") || "{}");
+
+        const floor0Rooms = [
+            "F-03--TE LAB & GTE LAB",
+            "F-02--CONCRETE TECHNOLOGY LAB",
+            "F-01--SURVEYING LAB & ENGINEERING GEOLOGY LAB",
+            "C-01--ELECTRICAL MACHINES 1 LABORATORY",
+            "C-02--ELECTRICAL MACHINES 2 LABORATORY",
+            "A-01--SIMULATION LAB",
+            "A-02--ENVIRONMENTAL ENGINEERING LAB",
+            "A-03--ADVANCED ANTENNA RESEARCH LAB",
+            "A-04--ADVANCED METAL FORMING LAB/ VIBRATION & ACOUSTIC LAB"
+        ];
+
+        const floor1Rooms = [
+            "A-12--Lecture hall", "A-13--Lecture hall", "E-12--IDEA LAB",
+            "F-11--FM & HM LAB", "F-12--EM LAB", "F-13--HEAT TRANSFER LAB",
+            "Hall-1--VISVESWARAYA", "Hall-2--VIKRAM SARABHAI"
+        ];
+
+        const floor2Rooms = [
+            "A-23--Lecture hall", "A-24--Lecture hall", "F-22--Lecture hall", "F-23--Lecture hall",
+            "E-23--Lecture hall", "E-24--Lecture hall", "C-22--Lecture hall",
+            "B-22--Lecture hall", "B-23--Lecture hall", "B-24--Lecture hall",
+            "D-23--DSP LAB", "AB-02--Lecture hall", "EF-02--Lecture hall"
+        ];
+        const floor3Rooms = [
+            "A-31--Lecture hall", "A-32--Lecture hall", "A-33--Lecture hall", "A-34--Lecture hall",
+            "F-32--Lecture hall", "F-33--Lecture hall", "F-34--Lecture hall",
+            "E-31--Lecture hall", "E-32--Lecture hall", "E-33--Lecture hall",
+            "C-32--POWER SYSTEM LAB",
+            "B-33--Lecture hall", "B-32--RESEARCH LAB", "B-31--ELECTRICAL PROJECTS LAB",
+            "D-32--DIGITAL COMMUNICATION LAB", "D-33--IC/PDC LAB", "D-34--EDC/ECA LAB",
+            "MARK ZUCKERBERG LAB", "EDGAR F.COOD LAB", "TIM BERNERS-LEE LAB",
+            "LARRY PAGE LAB", "DENNIS RITCHIE LAB", "JAMES GOSLING LAB", "AB-03 Lecture hall", "EF-03 Lecture hall"
+        ];
+        const floor4Rooms = ["A-42--Lecture hall", "A-43--Lecture hall", "A-44--Lecture hall", "F-42--Lecture hall", "F-43--Lecture hall", "F-44--Lecture hall",
+            "E-42--Lecture hall", "E-43--Lecture hall", "D-41--Lecture hall", "D-42--Lecture hall", "D-43--Lecture hall", "D-44--Lecture hall",
+            "C-41--MEASUREMENT LAB", "C-41--POWER ELECTRONICS LAB", "B-42--Lecture hall", "B-43--Lecture hall", "B-44--Lecture hall", "AB-04 COMPUTER PROGRAMMING HALL", "EF-04 DRAWING HALL"
+        ];
+        const floor5Rooms = ["AB-05--ARTHUR SAMUEL HALL", "B-53--Lecture hall", "B-54--Lecture hall", "B-56--Lecture hall", "DB-51--Lecture hall", "DB-52--Lecture hall",
+            "D-54--MPMC/MWE & OC LAB", "E-53--Lecture hall", "E-54--Lecture hall"
+
+        ];
+
+        function toggleFloor(floor) {
+            const floorNum = parseInt(floor); // 🔧 Fix here
+
+            for (let i = 0; i <= 5; i++) {
+                document.getElementById(`floor-${i}`).style.display = (i === floorNum) ? "block" : "none";
+            }
+
+            if (floorNum === 0) renderRooms(0, floor0Rooms, "rooms-0");
+            if (floorNum === 1) renderRooms(1, floor1Rooms, "rooms-1");
+            if (floorNum === 2) renderRooms(2, floor2Rooms, "rooms-2");
+            if (floorNum === 3) renderRooms(3, floor3Rooms, "rooms-3");
+            if (floorNum === 4) renderRooms(4, floor4Rooms, "rooms-4");
+            if (floorNum === 5) renderRooms(5, floor5Rooms, "rooms-5");
+        }
+
+
+
+        function getOccupiedRoomByCurrentUser() {
+            // Check Main Block
+            for (let room in blockStatus.main) {
+                if (blockStatus.main[room].facultyId === currentUser.facultyId) {
+                    return {
+                        block: "main",
+                        room: room
+                    };
+                }
+            }
+
+            // Check Dharithri Block
+            for (let room in blockStatus.dharithri) {
+                if (blockStatus.dharithri[room].facultyId === currentUser.facultyId) {
+                    return {
+                        block: "dharithri",
+                        room: room
+                    };
+                }
+            }
+
+            return null;
+        }
+
+        function renderRooms(floorNum, roomList, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = "";
+
+            roomList.forEach(room => {
+                const roomInfo = blockStatus.main[room];
+                const occupiedByMe = roomInfo && roomInfo.facultyId === currentUser.facultyId;
+                const occupiedByOther = roomInfo && roomInfo.facultyId !== currentUser.facultyId;
+
+                const btn = document.createElement("button");
+                btn.className = "room-button";
+                btn.classList.add(occupiedByMe || occupiedByOther ? "occupied" : "vacant");
+
+                if (occupiedByMe) {
+                    btn.textContent = `Occupied (${room}) - ${currentUser.name}`;
+                } else if (occupiedByOther) {
+                    btn.textContent = `Occupied (${room})`;
+                } else {
+                    btn.textContent = room;
+                }
+
+                btn.onclick = function() {
+                    const currentlyOccupied = getOccupiedRoomByCurrentUser();
+
+                    // Create message element if it doesn't exist
+                    let messageDiv = document.getElementById('message-box');
+                    if (!messageDiv) {
+                        messageDiv = document.createElement('div');
+                        messageDiv.id = 'message-box';
+                        messageDiv.style.position = 'fixed';
+                        messageDiv.style.top = '10px';
+                        messageDiv.style.left = '50%';
+                        messageDiv.style.transform = 'translateX(-50%)';
+                        messageDiv.style.backgroundColor = '#f44336';
+                        messageDiv.style.color = 'white';
+                        messageDiv.style.padding = '15px';
+                        messageDiv.style.borderRadius = '5px';
+                        messageDiv.style.zIndex = '1000';
+                        messageDiv.style.display = 'none';
+                        document.body.appendChild(messageDiv);
+                    }
+
+                    function showMessage(msg) {
+                        messageDiv.textContent = msg;
+                        messageDiv.style.display = 'block';
+                        setTimeout(() => {
+                            messageDiv.style.display = 'none';
+                        }, 3000);
+                    }
+
+                    if (occupiedByOther) {
+                        showMessage("This room is already occupied by another faculty.");
+                        return;
+                    }
+
+                    if (occupiedByMe) {
+                        delete blockStatus.main[room];
+                    } else {
+                        if (currentlyOccupied) {
+                            showMessage(`You already occupied ${currentlyOccupied.room} in ${currentlyOccupied.block === 'main' ? 'Main' : 'Dharithri'} Block. Please vacate it first.`);
+                            return;
+                        }
+                        blockStatus.main[room] = {
+                            facultyId: currentUser.facultyId,
+                            name: currentUser.name
+                        };
+                    }
+
+                    localStorage.setItem("blockStatus", JSON.stringify(blockStatus));
+                    renderRooms(floorNum, roomList, containerId);
+                };
+
+                container.appendChild(btn);
+            });
+        }
+
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+
+        function goToProfile() {
+            window.location.href = "profile.html";
+        }
+
+        // Optional: Show floor 1 by default
+        // toggleFloor(1);
+    </script>
+</body>
+
+</html>

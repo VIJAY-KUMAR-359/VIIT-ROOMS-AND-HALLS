@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room Availability | Home</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="hero-section">
+        <img src="headerimg.png" alt="Header Image">
+    </div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-left">
+                <a href="home.html" class="nav-logo">🏠 Home</a>
+            </div>
+            <div class="nav-right">
+                <div class="user-info" id="userInfo" onclick="goToProfile()" style="cursor: pointer;"></div>
+                <button onclick="logout()">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero-content">
+        <h1>Room Availability Portal</h1>
+        <p>Manage and book rooms across different blocks efficiently</p>
+    </div>
+
+    <div class="container">
+        <h1>Welcome to Room Availability Portal</h1>
+        <p>Select the block to proceed:</p>
+        <div class="block-buttons">
+            <button onclick="location.href='floor.html?block=main'">MAIN BLOCK</button>
+            <button onclick="location.href='dharithri.html'">DHARITHRI BLOCK</button>
+        </div>
+    </div>
+
+    <script>
+        // Display faculty name in navigation
+        window.onload = function() {
+            const currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
+            if (currentUser.name) {
+                const userInfo = document.getElementById("userInfo");
+                const profileData = JSON.parse(localStorage.getItem("profileData") || "{}");
+
+                if (profileData.profilePic) {
+                    // Display profile picture
+                    userInfo.innerHTML = `<img src="${profileData.profilePic}" alt="Profile" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; margin-right: 8px;"> ${currentUser.name}`;
+                } else {
+                    // Display default icon
+                    userInfo.textContent = `👤 ${currentUser.name}`;
+                }
+            }
+        };
+
+        function logout() {
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+
+        function goToProfile() {
+            window.location.href = "profile.html";
+        }
+    </script>
+</body>
+
+</html>
